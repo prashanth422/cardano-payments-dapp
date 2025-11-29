@@ -1,0 +1,24 @@
+{
+  "name": "neuranodepay-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.0.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "lucid-cardano": "^0.11.4",
+    "@blockfrost/blockfrost-js": "^2.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.2.2",
+    "eslint": "8.55.0",
+    "eslint-config-next": "14.0.0",
+    "prettier": "2.8.8"
+  }
+}

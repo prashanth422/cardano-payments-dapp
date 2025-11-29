@@ -1,0 +1,2 @@
+.btn{background:var(--primary);color:white;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(0.96)}

@@ -1,0 +1,32 @@
+# Node/JS
+node_modules/
+dist/
+build/
+.next/
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS files
+.vscode/
+.idea/
+*.swp
+
+# Others
+*.local
+*.secret
+
+# Pycache
+__pycache__/
