@@ -31,6 +31,22 @@ export async function getUtxos(address: string) {
   return res.data;
 }
 
+export async function getHealth() {
+  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
+  const res = await client.get('/health');
+  return res.data;
+}
+
+export async function submitTxRaw(signedHex: string): Promise<string> {
+  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
+  const url = `/tx/submit`;
+  const buf = Buffer.from(signedHex, 'hex');
+  const res = await client.request({ method: 'POST', url, data: buf, headers: { 'Content-Type': 'application/cbor' } });
+  if (res && typeof res === 'string') return res;
+  if (res && (res as any).data) return (res as any).data;
+  return String(res);
+}
+
 export async function getTxsForAddress(address: string, limit = 20) {
   if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
   // returns an array of transactions for an address
