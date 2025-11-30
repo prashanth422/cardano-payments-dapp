@@ -4,7 +4,6 @@ import { Inter } from "next/font/google";
 import React from "react";
 import Header from "../components/Header";
 import { WalletProvider } from "../lib/useWallet";
-import WalletStatusBar from "../components/WalletStatusBar";
 import Footer from "../components/Footer";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -20,7 +19,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={inter.className + " app-root"}>
         <WalletProvider>
           <Header />
-          <div style={{ position: 'absolute', top: 18, right: 18 }}><WalletStatusBar /></div>
           <main className="app-container">{children}</main>
           <Footer />
         </WalletProvider>

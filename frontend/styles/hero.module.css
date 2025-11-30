@@ -1,0 +1,10 @@
+.heroWrap{padding:48px 20px;background:linear-gradient(180deg, rgba(0,51,173,0.03), transparent)}
+.heroInner{display:grid;grid-template-columns:1fr 520px;gap:28px;align-items:center;max-width:1120px;margin:0 auto}
+.heroLeft{padding:8px}
+.title{font-size:44px;color:#0033AD;margin:0 0 8px}
+.subtitle{font-size:18px;color:#0F172A;margin:0 0 12px}
+.ctaRow{display:flex;gap:12px;margin-top:12px}
+.primaryBtn{background:#0033AD;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-weight:700}
+.secondaryBtn{background:transparent;border:1px solid rgba(0,51,173,0.12);padding:12px 16px;border-radius:12px;color:#0033AD;text-decoration:none;font-weight:700}
+.heroRight{display:flex;align-items:center;justify-content:center}
+.tagline{max-width:1120px;margin:18px auto;color:#6B7280;text-align:center}

@@ -1,0 +1,10 @@
+.tableWrap{border-radius:12px;border:1px solid rgba(15,23,42,0.04);background:#fff;padding:12px}
+.headerRow{display:grid;grid-template-columns:240px 1fr 160px 120px;padding:8px;border-bottom:1px solid rgba(15,23,42,0.04);font-weight:700;color:#6B7280}
+.row{display:grid;grid-template-columns:240px 1fr 160px 120px;padding:10px;border-bottom:1px solid rgba(15,23,42,0.03);align-items:center}
+.row:hover{background:linear-gradient(90deg, rgba(0,83,255,0.02), transparent)}
+.link{color:#0033AD;text-decoration:none;font-weight:600}
+.statusOk{color:#16a34a;font-weight:700}
+.statusPending{color:#f97316;font-weight:700}
+.muted{color:rgba(15,23,42,0.6)}
+.error{color:#dc2626}
+.card{border-radius:12px;padding:12px;background:#fff;border:1px solid rgba(15,23,42,0.04)}
