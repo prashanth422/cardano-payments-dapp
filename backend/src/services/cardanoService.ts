@@ -12,7 +12,8 @@ export async function health(): Promise<boolean> {
 
 export async function getAccountInfo(address: string) {
   try {
-    return await bf.getAddressInfo(address);
+    // blockfrost service uses fetch* naming - call fetchAddressInfo
+    return await bf.fetchAddressInfo(address);
   } catch (err: any) {
     console.error('Blockfrost account lookup error', err?.message ?? err);
     throw err;

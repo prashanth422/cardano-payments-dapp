@@ -3,8 +3,10 @@ import * as cardanoService from "../services/cardanoService";
 
 export async function health(_req: Request, res: Response, next: NextFunction) {
   try {
-    const ok = await cardanoService.health();
-    return res.json({ healthy: ok });
+    // Avoid calling Blockfrost's /health on startup to prevent 429s.
+    // Return a local-up status so the backend can be considered healthy in dev.
+    const ok = { status: 'ok-local', note: 'blockfrost health disabled' };
+    return res.json(ok);
   } catch (err) {
     next(err);
   }

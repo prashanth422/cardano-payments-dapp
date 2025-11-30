@@ -7,10 +7,18 @@
  * - Use only server-side - never expose BLOCKFROST_KEY to the client. Frontend should call backend proxy routes.
  */
 
-import axios, { AxiosInstance } from 'axios';
+/**
+ * blockfrostService.ts
+ *
+ * Node runtime service using fetch to interact with Blockfrost API.
+ * This service is server-side only and must never expose BLOCKFROST_KEY to clients.
+ * Keep keys in backend environment (backend/.env) and use frontend → backend proxy.
+ */
+
+import { normalizeNetwork } from '../utils/network';
 
 const BF_KEY = process.env.BLOCKFROST_KEY || '';
-const NETWORK = (process.env.NETWORK || 'Preprod') as string;
+const NETWORK = normalizeNetwork(process.env.NETWORK);
 
 const BASE_URLS: Record<string,string> = {
   Mainnet: 'https://cardano-mainnet.blockfrost.io/api/v0',
@@ -18,65 +26,126 @@ const BASE_URLS: Record<string,string> = {
   Preview: 'https://cardano-preview.blockfrost.io/api/v0',
 };
 
-function createClient(): AxiosInstance {
-  const baseURL = BASE_URLS[NETWORK] || BASE_URLS.Preprod;
-  return axios.create({ baseURL, headers: { project_id: BF_KEY } });
+function baseUrlFor(network: string): string {
+  return BASE_URLS[network] || BASE_URLS.Preprod;
 }
 
-const client = createClient();
-
-export async function getUtxos(address: string) {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  const res = await client.get(`/addresses/${encodeURIComponent(address)}/utxos`);
-  return res.data;
+function buildHeaders() {
+  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured in server environment');
+  return {
+    project_id: BF_KEY,
+    'Content-Type': 'application/json',
+  } as Record<string,string>;
 }
 
+async function handleResponse(res: Response) {
+  const text = await res.text();
+  let body: any = null;
+  try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+  if (!res.ok) {
+    throw new Error(`Blockfrost error (${res.status}): ${JSON.stringify(body)}`);
+  }
+  return body;
+}
+
+import { enforceRateLimit } from './blockfrostLimiter';
+
+/**
+ * fetchUtxos
+ * Returns the UTXOs for an address.
+ */
+export async function fetchUtxos(address: string) {
+  if (!address) throw new Error('address required');
+  await enforceRateLimit();
+  const base = baseUrlFor(NETWORK);
+  const url = `${base}/addresses/${encodeURIComponent(address)}/utxos`;
+  const res = await fetch(url, { headers: buildHeaders() });
+  return await handleResponse(res);
+}
+
+/**
+ * fetchTxs
+ * Returns list of tx hashes for an address (limited by count)
+ */
+export async function fetchTxs(address: string, limit = 20) {
+  if (!address) throw new Error('address required');
+  await enforceRateLimit();
+  const base = baseUrlFor(NETWORK);
+  const url = `${base}/addresses/${encodeURIComponent(address)}/transactions?order=desc&count=${limit}`;
+  const res = await fetch(url, { headers: buildHeaders() });
+  return await handleResponse(res);
+}
+
+/**
+ * fetchTx
+ * Fetches transaction details for a tx hash
+ */
+export async function fetchTx(hash: string) {
+  if (!hash) throw new Error('tx hash required');
+  await enforceRateLimit();
+  const base = baseUrlFor(NETWORK);
+  const url = `${base}/txs/${encodeURIComponent(hash)}`;
+  const res = await fetch(url, { headers: buildHeaders() });
+  return await handleResponse(res);
+}
+
+/**
+ * fetchTxUtxos
+ * Fetch inputs/outputs (utxos) for a tx
+ */
+export async function fetchTxUtxos(hash: string) {
+  if (!hash) throw new Error('tx hash required');
+  await enforceRateLimit();
+  const base = baseUrlFor(NETWORK);
+  const url = `${base}/txs/${encodeURIComponent(hash)}/utxos`;
+  const res = await fetch(url, { headers: buildHeaders() });
+  return await handleResponse(res);
+}
+
+/**
+ * fetchAddressInfo
+ * Return address details (balance summary etc.)
+ */
+export async function fetchAddressInfo(address: string) {
+  if (!address) throw new Error('address required');
+  await enforceRateLimit();
+  const base = baseUrlFor(NETWORK);
+  const url = `${base}/addresses/${encodeURIComponent(address)}`;
+  const res = await fetch(url, { headers: buildHeaders() });
+  return await handleResponse(res);
+}
+
+/**
+ * getHealth
+ * Check Blockfrost health endpoint
+ */
 export async function getHealth() {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  const res = await client.get('/health');
-  return res.data;
+  // NOTE: Disabled live Blockfrost health check to avoid excessive calls on boot
+  // Blockfrost rate limits can cause early 429s in development/dev machines.
+  // We return a static local response and avoid making a real network call here.
+  return { status: 'ok-local', note: 'Blockfrost health check disabled locally' } as const;
 }
 
-export async function submitTxRaw(signedHex: string): Promise<string> {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  const url = `/tx/submit`;
-  const buf = Buffer.from(signedHex, 'hex');
-  const res = await client.request({ method: 'POST', url, data: buf, headers: { 'Content-Type': 'application/cbor' } });
-  if (res && typeof res === 'string') return res;
-  if (res && (res as any).data) return (res as any).data;
-  return String(res);
-}
-
-export async function getTxsForAddress(address: string, limit = 20) {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  // returns an array of transactions for an address
-  const res = await client.get(`/addresses/${encodeURIComponent(address)}/transactions?order=desc&count=${limit}`);
-  return res.data;
-}
-
-export async function getTx(txHash: string) {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  const res = await client.get(`/txs/${encodeURIComponent(txHash)}`);
-  return res.data;
-}
-
-export async function getAddressInfo(address: string) {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  // return address details
-  const res = await client.get(`/addresses/${encodeURIComponent(address)}`);
-  return res.data;
-}
-
-export async function getTxMetadata(txHash: string) {
-  if (!BF_KEY) throw new Error('BLOCKFROST_KEY not configured');
-  const res = await client.get(`/txs/${encodeURIComponent(txHash)}/metadata`);
-  return res.data;
+/**
+ * submitTxRaw
+ * Submit a signed transaction hex (CBOR hex string) to Blockfrost
+ */
+export async function submitTxRaw(signedHex: string) {
+  if (!signedHex) throw new Error('signed tx hex required');
+  await enforceRateLimit();
+  const base = baseUrlFor(NETWORK);
+  const url = `${base}/tx/submit`;
+  // Blockfrost accepts raw cbor hex in the body
+  const res = await fetch(url, { method: 'POST', headers: { ...buildHeaders(), 'Content-Type': 'application/cbor' }, body: signedHex });
+  return await handleResponse(res);
 }
 
 export default {
-  getUtxos,
-  getTxsForAddress,
-  getTx,
-  getAddressInfo,
-  getTxMetadata,
+  fetchUtxos,
+  fetchTxs,
+  fetchTx,
+  fetchTxUtxos,
+  fetchAddressInfo,
+  getHealth,
+  submitTxRaw,
 };
