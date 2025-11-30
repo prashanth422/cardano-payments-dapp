@@ -15,7 +15,7 @@
     "helmet": "^7.0.0",
     "express-rate-limit": "^6.8.0",
     "dotenv": "^16.3.1",
-    "@blockfrost/blockfrost-js": "^2.3.1"
+    "@blockfrost/blockfrost-js": "^5.6.0"
   },
   "devDependencies": {
     "typescript": "5.2.2",

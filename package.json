@@ -1,0 +1,23 @@
+{
+  "name": "neuranodepay",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "dependencies": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "next": "14.0.0",
+    "lucid-cardano": "^0.10.11",
+    
+    "bech32": "^1.1.4"
+  },
+  "devDependencies": {
+    "typescript": "5.2.2",
+    "@types/react": "18.2.22",
+    "@types/react-dom": "18.2.7",
+    "@types/node": "20.5.1"
+  }
+}

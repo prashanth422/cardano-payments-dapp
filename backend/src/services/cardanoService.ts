@@ -38,3 +38,20 @@ export async function getAccountInfo(address: string) {
     throw err;
   }
 }
+
+export async function submitSignedTx(signedHex: string): Promise<string> {
+  if (!BF_KEY) throw new Error("Blockfrost key not configured");
+  try {
+    // blockfrost tx submit endpoint expects raw bytes; send Buffer from hex
+    const url = `${baseUrls[NETWORK]}/tx/submit`;
+    const buf = Buffer.from(signedHex, "hex");
+    const res = await client.request({ method: "POST", url, data: buf, headers: { "Content-Type": "application/cbor" } });
+    // client.request may return {data: 'txHash'} or similar — normalize
+    if (res && typeof res === 'string') return res;
+    if (res && res.data) return res.data;
+    return String(res);
+  } catch (err: any) {
+    console.error("Blockfrost tx submit error", err?.message ?? err);
+    throw err;
+  }
+}

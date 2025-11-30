@@ -1,5 +1,6 @@
 import React from "react";
 import WalletConnector from "../components/WalletConnector";
+import SendAdaForm from "../components/SendAdaForm";
 
 export default function Home() {
   return (
@@ -11,6 +12,10 @@ export default function Home() {
 
           <div style={{ marginTop: 24 }}>
             <WalletConnector />
+          </div>
+
+          <div style={{ marginTop: 24 }}>
+            <SendAdaForm />
           </div>
         </div>
         <div className="hero-right">

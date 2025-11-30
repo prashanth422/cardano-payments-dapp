@@ -19,3 +19,14 @@ export async function accountInfo(req: Request, res: Response, next: NextFunctio
     next(err);
   }
 }
+
+export async function submitTx(req: Request, res: Response, next: NextFunction) {
+  const { signedTxHex } = req.body || {};
+  try {
+    if (!signedTxHex) return res.status(400).json({ error: 'signedTxHex required' });
+    const result = await cardanoService.submitSignedTx(signedTxHex);
+    return res.json({ submitted: true, txHash: result });
+  } catch (err) {
+    next(err);
+  }
+}

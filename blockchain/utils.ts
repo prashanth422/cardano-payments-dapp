@@ -1,3 +1,9 @@
+/*
+ * utils.ts — small Cardano address & ADA helpers
+ * FINAL NOTES: These helpers are pure functions; no env config required. They are intended for
+ * use in browser & server code. Keep conversions precise when using BigInt for lovelace.
+ */
+
 import bech32 from "bech32";
 
 export function isBech32Address(address: string): boolean {
@@ -9,6 +15,9 @@ export function isBech32Address(address: string): boolean {
     return false;
   }
 }
+
+// Alias to match requested API name
+export const isBech32 = isBech32Address;
 
 export function adaToLovelace(ada: number | string): bigint {
   const num = typeof ada === "string" ? Number(ada) : ada;

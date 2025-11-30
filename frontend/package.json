@@ -12,11 +12,13 @@
     "next": "14.0.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
-    "lucid-cardano": "^0.11.4",
-    "@blockfrost/blockfrost-js": "^2.3.1"
+    "lucid-cardano": "^0.10.11",
+    "@blockfrost/blockfrost-js": "^5.6.0"
   },
   "devDependencies": {
     "typescript": "5.2.2",
+    "@types/react": "18.2.22",
+    "@types/react-dom": "18.2.7",
     "eslint": "8.55.0",
     "eslint-config-next": "14.0.0",
     "prettier": "2.8.8"
