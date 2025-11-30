@@ -3,11 +3,11 @@ import React, { useState } from "react";
 import { attachWalletToLucid, sendAda } from "../lib/walletHelpers";
 
 export default function SendAdaForm() {
-  const [walletName, setWalletName] = useState<string>("nami");
-  const [to, setTo] = useState<string>("");
-  const [amount, setAmount] = useState<number>(0.1);
-  const [status, setStatus] = useState<string | null>(null);
-  const [txHash, setTxHash] = useState<string | null>(null);
+  const [walletName, setWalletName] = useState("nami");
+  const [to, setTo] = useState("");
+  const [amount, setAmount] = useState(0.1);
+  const [status, setStatus] = useState(null as string | null);
+  const [txHash, setTxHash] = useState(null as string | null);
 
   async function handleSend() {
     setStatus("Connecting to wallet...");

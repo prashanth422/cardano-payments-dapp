@@ -1,19 +1,19 @@
 "use client";
 import React, { useState } from 'react';
 import { useWallet } from '../lib/useWallet';
-import { isBech32 } from '../../blockchain/utils';
+import { isBech32 } from '../blockchain/utils';
 import styles from '../styles/wallet.module.css';
 import TxToast from './TxToast';
 
 export default function SendAdaFlow() {
   const { connected, sendAda } = useWallet();
   const [to, setTo] = useState('');
-  const [amount, setAmount] = useState<number>(0.1);
+  const [amount, setAmount] = useState(0.1);
   const [note, setNote] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<{ type: 'success'|'error'; message: string } | null>(null);
-  const [txHash, setTxHash] = useState<string | null>(null);
+  const [toast, setToast] = useState(null as { type: 'success'|'error'; message: string } | null);
+  const [txHash, setTxHash] = useState(null as string | null);
 
   function validate() {
     if (!isBech32(to)) return 'Invalid Cardano bech32 address';

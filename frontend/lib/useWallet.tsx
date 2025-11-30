@@ -10,10 +10,9 @@
  */
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { createLucid } from '../../blockchain/lucidClient';
-import { detectWallets, enableWallet, getAddressFromProvider, submitSignedTx } from '../../blockchain/wallet';
-import type { Cip30Provider } from '../../blockchain/wallet';
-import { isBech32, adaToLovelace } from '../../blockchain/utils';
+import { createLucid } from '../blockchain/lucidClient';
+import { connectWallet, disconnectWallet, sendAda } from '../blockchain/wallet';
+import { isBech32, adaToLovelace } from '../blockchain/utils';
 
 type ProviderName = 'nami' | 'lace' | 'eternl' | string;
 
@@ -126,26 +125,32 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     try {
       if (!addr) return;
 
-      // Simple direct Blockfrost query using NEXT_PUBLIC_BLOCKFROST_KEY (client-side). For production, use server proxy.
-      const key = (process && (process.env as any)?.NEXT_PUBLIC_BLOCKFROST_KEY) || '';
-      if (!key) {
+      // Use server-side Blockfrost proxy so BLOCKFROST_KEY is not exposed in the browser.
+      // The frontend calls the Next.js API proxy (/api/blockfrost/address/:address/info) which forwards to the backend.
+      try {
+        const resp = await fetch(`/api/blockfrost/address/${encodeURIComponent(addr)}/info`);
+        if (!resp.ok) return setBalance(null);
+        const data = await resp.json();
+
+        // Blockfrost address info returns an array field with balances or may expose lovelace in 'amount' fields.
+        // Many Blockfrost endpoints vary; we attempt a few shapes here.
+        // If data.amount exists (array), find lovelace; otherwise if 'amount' is not present attempt known shapes.
+        if (data?.amount && Array.isArray(data.amount)) {
+          const lov = data.amount.find((a: any) => a.unit === 'lovelace');
+          if (lov) return setBalance(Number(lov.quantity) / 1_000_000);
+        }
+
+        // Some older endpoints return total list instead
+        if (Array.isArray(data)) {
+          const lov = (data as any[]).find((d: any) => d.unit === 'lovelace');
+          if (lov) return setBalance(Number(lov.quantity) / 1_000_000);
+        }
+
         setBalance(null);
-        return;
+      } catch (err) {
+        console.warn('refreshBalance proxy error', err);
+        setBalance(null);
       }
-
-      const rawNetwork = (process && (process.env as any)?.NEXT_PUBLIC_NETWORK) || 'Preprod';
-      const base = rawNetwork === 'Mainnet' ? 'https://cardano-mainnet.blockfrost.io/api/v0' : rawNetwork === 'Preview' ? 'https://cardano-preview.blockfrost.io/api/v0' : 'https://cardano-preprod.blockfrost.io/api/v0';
-
-      // Use Blockfrost accounts endpoint to fetch total balance
-      const resp = await fetch(`${base}/addresses/${addr}/total`, { headers: { project_id: key } });
-      if (!resp.ok) return setBalance(null);
-      const data = await resp.json();
-
-      // data includes supply/quantity mapping - find 'lovelace' entry
-      const lovelaceEntry = (data || []).find((d: any) => d.unit === 'lovelace');
-      if (!lovelaceEntry) return setBalance(0);
-      const ada = Number(lovelaceEntry.quantity) / 1_000_000;
-      setBalance(ada);
     } catch (err) {
       console.warn('refreshBalance error', err);
       setBalance(null);
@@ -161,13 +166,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Fallback: use Blockfrost addresses/{addr}/utxos (client-side key required)
-      const key = (process && (process.env as any)?.NEXT_PUBLIC_BLOCKFROST_KEY) || '';
-      const rawNetwork = (process && (process.env as any)?.NEXT_PUBLIC_NETWORK) || 'Preprod';
-      const base = rawNetwork === 'Mainnet' ? 'https://cardano-mainnet.blockfrost.io/api/v0' : rawNetwork === 'Preview' ? 'https://cardano-preview.blockfrost.io/api/v0' : 'https://cardano-preprod.blockfrost.io/api/v0';
-      if (!key) return [];
-      const resp = await fetch(`${base}/addresses/${addr}/utxos`, { headers: { project_id: key } });
-      if (!resp.ok) return [];
-      return await resp.json();
+      // Use backend proxy to get UTXOs so BLOCKFROST_KEY is not exposed
+      try {
+        const resp = await fetch(`/api/blockfrost/address/${encodeURIComponent(addr)}/utxos`);
+        if (!resp.ok) return [];
+        return await resp.json();
+      } catch (e) {
+        console.warn('getUtxos proxy error', e);
+        return [];
+      }
     } catch (err) {
       console.warn('getUtxos error', err);
       return [];

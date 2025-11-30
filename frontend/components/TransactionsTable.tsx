@@ -29,8 +29,8 @@ export default function TransactionsTable({ address }: { address: string }) {
     setLoading(true);
     setError(null);
 
-    // Prefer backend proxy: /api/blockfrost/txs?address=...
-    fetch(`/api/blockfrost/txs?address=${encodeURIComponent(address)}`)
+    // Prefer backend proxy: /api/blockfrost/address/:address/txs
+    fetch(`/api/blockfrost/address/${encodeURIComponent(address)}/txs`)
       .then(async (res) => {
         if (!res.ok) throw new Error(await res.text());
         return res.json();

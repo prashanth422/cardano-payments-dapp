@@ -1,58 +1,67 @@
 import { Request, Response, NextFunction } from 'express';
 import * as service from '../services/blockfrostService';
 
-export async function utxos(req: Request, res: Response, next: NextFunction) {
+/**
+ * Controller: blockfrostController
+ * Provides server-side proxy endpoints for the frontend to safely call Blockfrost.
+ *
+ * Example Test:
+ * GET http://localhost:4000/api/blockfrost/address/<addr>/txs
+ * Should return latest transactions for an address (server-side uses BLOCKFROST_KEY)
+ */
+
+export async function getUtxos(req: Request, res: Response, next: NextFunction) {
   try {
-    const address = String(req.query.address || req.params.address || '');
+    const address = String(req.params.address || req.query.address || '');
     if (!address) return res.status(400).json({ error: 'address required' });
-    const results = await service.getUtxos(address);
-    res.json(results);
-  } catch (err) {
-    next(err);
+    const data = await service.fetchUtxos(address);
+    return res.json(data);
+  } catch (err: any) {
+    return next(err);
   }
 }
 
-export async function txs(req: Request, res: Response, next: NextFunction) {
+export async function getTxs(req: Request, res: Response, next: NextFunction) {
   try {
-    const address = String(req.query.address || req.params.address || '');
+    const address = String(req.params.address || req.query.address || '');
     if (!address) return res.status(400).json({ error: 'address required' });
-    const limit = Number(req.query.limit || 20);
-    const results = await service.getTxsForAddress(address, limit);
-    res.json(results);
-  } catch (err) {
-    next(err);
+    const limit = Number(req.query.limit || req.params.limit || 20);
+    const data = await service.fetchTxs(address, limit);
+    return res.json(data);
+  } catch (err: any) {
+    return next(err);
   }
 }
 
-export async function tx(req: Request, res: Response, next: NextFunction) {
+export async function getTxDetail(req: Request, res: Response, next: NextFunction) {
   try {
-    const hash = String(req.query.hash || req.params.hash || '');
+    const hash = String(req.params.hash || req.query.hash || '');
     if (!hash) return res.status(400).json({ error: 'tx hash required' });
-    const data = await service.getTx(hash);
-    res.json(data);
-  } catch (err) {
-    next(err);
+    const data = await service.fetchTx(hash);
+    return res.json(data);
+  } catch (err: any) {
+    return next(err);
   }
 }
 
-export async function addressInfo(req: Request, res: Response, next: NextFunction) {
+export async function getTxUtxos(req: Request, res: Response, next: NextFunction) {
   try {
-    const address = String(req.query.address || req.params.address || '');
+    const hash = String(req.params.hash || req.query.hash || '');
+    if (!hash) return res.status(400).json({ error: 'tx hash required' });
+    const data = await service.fetchTxUtxos(hash);
+    return res.json(data);
+  } catch (err: any) {
+    return next(err);
+  }
+}
+
+export async function getAddressInfo(req: Request, res: Response, next: NextFunction) {
+  try {
+    const address = String(req.params.address || req.query.address || '');
     if (!address) return res.status(400).json({ error: 'address required' });
-    const data = await service.getAddressInfo(address);
-    res.json(data);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function metadata(req: Request, res: Response, next: NextFunction) {
-  try {
-    const txHash = String(req.query.txHash || req.params.txHash || '');
-    if (!txHash) return res.status(400).json({ error: 'txHash required' });
-    const data = await service.getTxMetadata(txHash);
-    res.json(data);
-  } catch (err) {
-    next(err);
+    const data = await service.fetchAddressInfo(address);
+    return res.json(data);
+  } catch (err: any) {
+    return next(err);
   }
 }
